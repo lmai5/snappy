@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snappy: Windows-style window snapping for Mac</title>
+<meta name="description" content="Snappy snaps Mac windows like Windows does: drag to an edge or corner, use shortcuts, and fill the other half with Snap Assist. About 11 MB of memory.">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="Snappy: Windows-style window snapping for Mac">
+<meta property="og:description" content="Drag to snap, keyboard shortcuts, and Snap Assist. About 11 MB of memory.">
+<meta property="og:image" content="https://lmai5.github.io/snappy/hero.png">
+<style>
+  :root {
+    --bg: #fbfbfd; --surface: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
+    --accent: #4f46e5; --accent-text: #ffffff; --accent-soft: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f0f12; --surface: #18181c; --text: #f5f5f7; --muted: #a1a1aa; --line: #2a2a31;
+      --accent: #818cf8; --accent-text: #0f0f12; --accent-soft: #1e1b4b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f0f12; --surface: #18181c; --text: #f5f5f7; --muted: #a1a1aa; --line: #2a2a31;
+    --accent: #818cf8; --accent-text: #0f0f12; --accent-soft: #1e1b4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 72px 0 32px; text-align: center; }
+  header img.icon { width: 96px; height: 96px; }
+  h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.05; letter-spacing: -0.03em; margin: 16px 0 12px; }
+  .tagline { font-size: clamp(19px, 2.6vw, 24px); color: var(--muted); margin: 0 auto 28px; max-width: 640px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .button {
+    display: inline-block; padding: 13px 24px; border-radius: 12px; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--line); color: var(--text); background: var(--surface);
+  }
+  .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .button[aria-disabled="true"] { opacity: 0.55; pointer-events: none; }
+  .fineprint { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .hero { margin: 40px auto 0; }
+  .hero img { width: 100%; height: auto; border-radius: 18px; display: block; }
+  section { padding: 72px 0 0; }
+  h2 { font-size: clamp(28px, 4vw, 36px); letter-spacing: -0.02em; margin: 0 0 24px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0 auto; max-width: 640px; }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 18px 48px; color: var(--muted); }
+  .steps li strong { color: var(--text); }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 15px;
+  }
+  .price { max-width: 460px; margin: 0 auto; text-align: center; }
+  .price > p:first-child { color: var(--muted); margin: 0 0 20px; }
+  [hidden] { display: none !important; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 0 auto 10px; max-width: 760px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  kbd { font: 600 0.85em -apple-system, sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--surface); }
+  footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer a, details a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="icon" src="icon.png" alt="Snappy icon">
+    <h1>Snappy</h1>
+    <p class="tagline">Windows-style window snapping for Mac. Drag a window to the edge, or press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>←</kbd>, and pick what fills the other half.</p>
+    <div class="buttons">
+      <a class="button primary" href="https://github.com/lmai5/snappy/releases/latest/download/Snappy.zip">Download free</a>
+      <a class="button kofi" href="#support" hidden>Support with a coffee</a>
+    </div>
+    <p class="fineprint">Free · macOS 14 or later · Apple Silicon and Intel</p>
+  </header>
+
+  <div class="hero">
+    <img src="hero.png" alt="Snappy's Snap Assist: one window snapped to the left half, previews of other windows offered for the right half">
+  </div>
+
+  <section>
+    <h2>Snap like you do on Windows</h2>
+    <div class="grid">
+      <div class="card"><h3>Drag to snap</h3><p>Drag a window to the left or right edge for a half, the top to maximize, or a corner for a quarter. A preview shows where it lands.</p></div>
+      <div class="card"><h3>Snap Assist</h3><p>Snap one window and Snappy offers your other windows, with live previews, for the other half. One click and you're side by side.</p></div>
+      <div class="card"><h3>Keyboard shortcuts</h3><p>Halves, quarters, maximize, restore and moving between displays, all from the keyboard. Record your own keys any time.</p></div>
+      <div class="card"><h3>Back to normal</h3><p>Drag a snapped window away and it returns to the size it had before.</p></div>
+      <div class="card"><h3>Feather-light</h3><p>About 11 MB of memory and no CPU use while idle. It wakes up only when you drag a window or press a shortcut.</p></div>
+      <div class="card"><h3>Private by design</h3><p>Previews are captured only while Snap Assist is open and stay in memory. Nothing is saved or sent anywhere.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Up and running in a minute</h2>
+    <ol class="steps">
+      <li><strong>Download and unzip</strong>, then drag Snappy to your Applications folder and open it.</li>
+      <li><strong>Allow Accessibility</strong> when the setup window asks. This lets Snappy move and resize windows.</li>
+      <li><strong>Allow Screen Recording</strong> if you want window previews in Snap Assist. It's optional; without it you'll see app icons.</li>
+      <li><strong>Drag a window to the edge of the screen.</strong> That's it.</li>
+    </ol>
+  </section>
+
+  <section id="support">
+    <h2>Free, with a tip jar</h2>
+    <div class="price card">
+      <p>Snappy is free, with no trial, no license key and no ads. If it saves you time every day, a coffee helps keep it maintained.</p>
+      <a class="button primary kofi" href="#support" hidden>Support Snappy on Ko-fi</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Which Macs does it run on?</summary><p>macOS 14 Sonoma or later, on Apple Silicon and Intel Macs.</p></details>
+    <details><summary>Why does it need Accessibility and Screen Recording?</summary><p>Accessibility lets Snappy move and resize other apps' windows. Screen Recording is only used to draw the window previews in Snap Assist; the snapshots stay in memory and are never saved or uploaded. You can skip it and see app icons instead.</p></details>
+    <details><summary>Will the shortcuts clash with my other apps?</summary><p>The defaults use <kbd>⌃</kbd> <kbd>⌥</kbd> with the arrow keys and <kbd>↩</kbd>. If another app uses them, record different keys from Snappy's menu → Keyboard Shortcuts.</p></details>
+    <details><summary>Is it really free?</summary><p>Yes, every feature, with no time limit. Donations are optional.</p></details>
+    <details><summary>Does it phone home?</summary><p>No. Snappy makes no network requests at all.</p></details>
+    <details><summary>How do I get help?</summary><p>Open an issue on <a href="https://github.com/lmai5/snappy/issues">GitHub</a>.</p></details>
+  </section>
+
+  <footer>© 2026 Snappy · <a href="https://github.com/lmai5/snappy/releases">Release notes</a> · <a href="https://github.com/lmai5/snappy/issues">Support</a></footer>
+</div>
+<script>
+  // The shared Ko-fi page (also used by Paneshift). Empty hides the donate buttons.
+  // The app's "Support Snappy…" menu item opens this page's #support section.
+  const KOFI_URL = "https://ko-fi.com/lmai5";
+  if (KOFI_URL) {
+    for (const button of document.querySelectorAll(".kofi")) {
+      button.href = KOFI_URL;
+      button.target = "_blank";
+      button.rel = "noopener";
+      button.hidden = false;
+    }
+  }
+</script>
+</body>
+</html>
